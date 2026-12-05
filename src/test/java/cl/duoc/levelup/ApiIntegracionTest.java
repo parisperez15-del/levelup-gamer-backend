@@ -51,8 +51,11 @@ class ApiIntegracionTest {
 
     @Test
     void tokenAlteradoEsRechazado() throws Exception {
-        String t = token("admin@duoc.cl", "admin123");
-        mvc.perform(get("/api/v1/usuarios").header("Authorization", t + "x")).andExpect(status().isUnauthorized());
+        String[] partes = token("admin@duoc.cl", "admin123").substring(7).split("\\.");
+        char c = partes[1].charAt(10);
+        String payload = partes[1].substring(0, 10) + (c == 'a' ? 'b' : 'a') + partes[1].substring(11);
+        String alterado = "Bearer " + partes[0] + "." + payload + "." + partes[2];
+        mvc.perform(get("/api/v1/usuarios").header("Authorization", alterado)).andExpect(status().isUnauthorized());
     }
 
     @Test
